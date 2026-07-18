@@ -1,0 +1,24 @@
+{
+  "name": "WuhaLink Water & Sanitation",
+  "short_name": "WuhaLink",
+  "description": "Connecting Ethiopian households to clean water tanker delivery and reliable waste pickup services.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#2563eb",
+  "orientation": "portrait-primary",
+  "icons": [
+    {
+      "src": "/icon-512.jpg",
+      "sizes": "512x512",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icon-512.jpg",
+      "sizes": "192x192",
+      "type": "image/jpeg",
+      "purpose": "any maskable"
+    }
+  ]
+}

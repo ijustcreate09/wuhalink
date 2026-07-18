@@ -1,0 +1,68 @@
+{
+  "entities": {
+    "Order": {
+      "title": "Order",
+      "description": "An order representing a water tank delivery or waste collection request.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the order" },
+        "creatorId": { "type": "string", "description": "User ID of the customer who created the order" },
+        "type": { "type": "string", "enum": ["WATER", "WASTE"], "description": "Type of order (WATER or WASTE)" },
+        "status": { "type": "string", "enum": ["PENDING", "ACCEPTED", "ARRIVING", "COMPLETED", "CANCELLED", "GROUPED"], "description": "Current status of the order" },
+        "createdAt": { "type": "integer", "description": "Epoch timestamp of when the order was created" }
+      },
+      "required": ["id", "creatorId", "type", "status", "createdAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "An immutable financial transaction ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "Unique identifier of the transaction" },
+        "fromUserId": { "type": "string", "description": "Sender user ID" },
+        "toUserId": { "type": "string", "description": "Receiver user ID" },
+        "amount": { "type": "number", "description": "Amount in ETB" },
+        "timestamp": { "type": "integer", "description": "Epoch timestamp of the transaction" }
+      },
+      "required": ["id", "fromUserId", "toUserId", "amount", "timestamp"]
+    },
+    "Balance": {
+      "title": "Balance",
+      "description": "The current wallet balance of a user.",
+      "type": "object",
+      "properties": {
+        "amount": { "type": "number", "description": "Current balance in ETB" }
+      },
+      "required": ["amount"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "The profile metadata of an active user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "description": "The user ID matching Auth UID" },
+        "name": { "type": "string", "description": "The display name of the user" },
+        "phoneNumber": { "type": "string", "description": "Phone number of the user" }
+      },
+      "required": ["id", "name", "phoneNumber"]
+    }
+  },
+  "firestore": {
+    "orders": {
+      "schema": "Order",
+      "description": "Collection of all water tank and waste orders."
+    },
+    "transactions": {
+      "schema": "Transaction",
+      "description": "Collection of financial ledger entries."
+    },
+    "balances": {
+      "schema": "Balance",
+      "description": "User account balances."
+    },
+    "user_profiles": {
+      "schema": "UserProfile",
+      "description": "User profile metadata documents."
+    }
+  }
+}

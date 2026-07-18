@@ -1,0 +1,11 @@
+{
+  "name": "Remix: Remix: WuhaLink-6 exp- batch  final ",
+  "description": "A dual-purpose web platform for Ethiopia connecting households to water tanker drivers and waste collectors. Features offline support, Amharic localization, and specialized ordering flows.",
+  "requestFramePermissions": [
+    "geolocation",
+    "microphone"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

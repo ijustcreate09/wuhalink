@@ -1,0 +1,95 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Global Safety Net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+    
+    // Helper function to validate string bounds
+    function isValidString(val, min, max) {
+      return val is string && val.size() >= min && val.size() <= max;
+    }
+    
+    // Helper function to validate ID format
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+    
+    // Helper to get incoming data
+    function incoming() {
+      return request.resource.data;
+    }
+
+    // Helper to get existing data
+    function existing() {
+      return resource.data;
+    }
+
+    // Rule block for orders
+    match /orders/{orderId} {
+      allow read: if true; // Everyone reads orders to match/sync
+      
+      allow create: if isValidId(orderId) 
+        && incoming().id == orderId
+        && isValidString(incoming().creatorId, 1, 100)
+        && (incoming().type == 'WATER' || incoming().type == 'WASTE' || incoming().type == 'LIQUID_WASTE' || incoming().type == 'EVENT')
+        && (incoming().status == 'PENDING' || incoming().status == 'ASSIGNED' || incoming().status == 'IN_TRANSIT' || incoming().status == 'DELIVERED' || incoming().status == 'COLLECTED' || incoming().status == 'DISPUTED' || incoming().status == 'CANCELLED' || incoming().status == 'GROUPED' || incoming().status == 'ACCEPTED' || incoming().status == 'ARRIVING' || incoming().status == 'COMPLETED')
+        && incoming().createdAt is number
+        && incoming().keys().hasAll(['id', 'creatorId', 'type', 'status', 'createdAt'])
+        && incoming().keys().size() >= 5;
+        
+      allow update: if isValidId(orderId)
+        && incoming().id == existing().id
+        && incoming().creatorId == existing().creatorId
+        && incoming().createdAt == existing().createdAt
+        && (incoming().status == 'PENDING' 
+            || incoming().status == 'ACCEPTED' 
+            || incoming().status == 'ARRIVING' 
+            || incoming().status == 'COMPLETED' 
+            || incoming().status == 'CANCELLED' 
+            || incoming().status == 'GROUPED'
+            || incoming().status == 'ASSIGNED'
+            || incoming().status == 'IN_TRANSIT'
+            || incoming().status == 'DELIVERED'
+            || incoming().status == 'COLLECTED'
+            || incoming().status == 'DISPUTED');
+            
+      allow delete: if false; // Orders are never deleted
+    }
+
+    // Rule block for test connection
+    match /test/{docId} {
+      allow read: if true;
+    }
+
+    // Rule block for transactions
+    match /transactions/{transactionId} {
+      allow read: if true; // Everyone reads transactions
+      
+      allow create: if isValidId(transactionId)
+        && incoming().id == transactionId
+        && isValidString(incoming().fromUserId, 1, 100)
+        && isValidString(incoming().toUserId, 1, 100)
+        && incoming().amount is number
+        && incoming().amount >= 0
+        && incoming().timestamp is number
+        && incoming().keys().hasAll(['id', 'fromUserId', 'toUserId', 'amount', 'timestamp']);
+        
+      allow update, delete: if false; // Transactions are immutable ledger entries
+    }
+
+    // Rule block for balances - strictly locked down from client-side writes to prevent console scripting
+    match /balances/{userId} {
+      allow read: if request.auth != null; // Restrict reading to authenticated clients
+      allow create, update, delete: if false; // LOCKED DOWN: moved balance mutations strictly behind secure backend processes
+    }
+
+    // Rule block for user_profiles - strictly locked down from client-side writes to prevent console hijacking
+    match /user_profiles/{userId} {
+      allow read: if request.auth != null; // Restrict reading to authenticated clients
+      allow create, update, delete: if false; // LOCKED DOWN: moved profile mutations strictly behind secure backend processes
+    }
+  }
+}
